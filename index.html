@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. M.G.R. University EventPulse — Maduravoyal, Chennai</title>
+  <meta name="description" content="Event tracker and forecast portal for Dr. M.G.R. Educational and Research Institute (Deemed to be University), Maduravoyal, Chennai – 600 095. Separate Student Access & Admin Access, campus gallery, official links, live alerts, and one-click external registration." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body class="role-student">
+  <!-- Decorative Colorful Ambient Blobs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <!-- Official University Accreditation Top Strip -->
+  <div class="uni-topbar">
+    <div class="container uni-topbar-inner">
+      <div class="uni-topbar-left">
+        <span class="naac-chip">★ NAAC A+ (3.48 CGPA)</span>
+        <span class="uni-topbar-text">Dr. M.G.R. Educational and Research Institute (Deemed to be University) • Maduravoyal, Chennai – 600 095</span>
+      </div>
+      <div class="uni-topbar-right">
+        <a href="https://drmgrdu.ac.in/" target="_blank" rel="noopener noreferrer" class="uni-link">drmgrdu.ac.in ↗</a>
+        <span class="uni-sep">|</span>
+        <a href="tel:+914423782176" class="uni-link">📞 044-2378 2176</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Mode Control Strip (Visible ONLY in Admin Access!) -->
+  <div class="admin-banner" id="adminBanner" hidden>
+    <div class="container admin-banner-inner">
+      <div class="admin-banner-left">
+        <span class="admin-live-pill">🛡️ ADMIN ACCESS ACTIVE</span>
+        <span>You can post, edit, delete events, and broadcast live alerts to everyone.</span>
+      </div>
+      <div class="admin-banner-actions">
+        <button class="btn btn-gold btn-sm" id="adminPostBtn">+ Post Event</button>
+        <button class="btn btn-uni-ghost btn-sm" id="adminBroadcastBtn">📢 Send Alert</button>
+        <button class="btn btn-uni-ghost btn-sm" id="adminSettingsBtn">⚙️ Admin Settings</button>
+        <button class="btn btn-uni-ghost btn-sm" id="adminLogoutBtn">Logout → Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Breaking Alert Ticker -->
+  <div class="alert-ticker" id="alertTicker" role="region" aria-label="Live event updates ticker">
+    <div class="ticker-badge">
+      <span class="pulse-dot"></span>
+      MGR LIVE ALERTS
+    </div>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+    <button class="ticker-close" id="tickerCloseBtn" title="Hide alert bar" aria-label="Hide alert bar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner container">
+      <a href="#top" class="brand" id="brandHomeBtn">
+        <div class="brand-logo mgr-crest" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Dr. M.G.R. <span>EventPulse</span></span>
+          <span class="brand-tagline">Maduravoyal Campus • Chennai</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#eventsSection" class="nav-link active" data-nav="all">Events</a>
+        <a href="#eventsSection" class="nav-link" data-nav="Technical">Technical</a>
+        <a href="#eventsSection" class="nav-link" data-nav="Sports">Sports</a>
+        <a href="#eventsSection" class="nav-link" data-nav="staff">For Staff</a>
+        <a href="#aboutUniversity" class="nav-link" data-nav="about">Campus Info</a>
+        <a href="#officialSources" class="nav-link" data-nav="about">Links</a>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Theme Toggle -->
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle light/dark mode" aria-label="Toggle theme">
+          <svg class="sun-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- Alert Preferences -->
+        <button class="icon-btn" id="alertPrefsBtn" title="Alert preferences & notifications" aria-label="Alert preferences">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <!-- Notification Bell -->
+        <button class="icon-btn notif-bell" id="notifBellBtn" title="Notifications & event updates" aria-label="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge" id="notifBadge">0</span>
+        </button>
+
+        <!-- Role Access Switcher (Student / Admin Login) -->
+        <button class="role-badge-btn student" id="roleSwitchBtn" title="Switch between Student View and Admin Login">
+          <span id="roleBtnIcon">🎓</span>
+          <span id="roleBtnText">Student • Admin Login</span>
+        </button>
+
+        <!-- Post Event Button (Admin Only!) -->
+        <button class="btn btn-primary btn-sm admin-only" id="addEventBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Post Event</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Forecast Spotlight -->
+    <section class="hero container">
+      <div class="hero-copy">
+        <div class="hero-pill">
+          <span class="sparkle">🏛️</span>
+          <span>Dr. M.G.R. Educational &amp; Research Institute • Maduravoyal, Chennai</span>
+        </div>
+        <h1 class="hero-title">
+          Every <span class="gradient-text">MGR Campus</span> Event, Forecasted Live.
+        </h1>
+        <p class="hero-motto">
+          “Our students are to be Job Creators and not Job Seekers.”
+        </p>
+        <p class="hero-subtitle">
+          Track upcoming <strong>Techastra</strong>, <strong>RAIN</strong>, <strong>SPARKLE</strong>, <strong>Sports Cups</strong>, <strong>Medical/Dental Symposiums</strong>, and <strong>IQAC Faculty FDPs</strong> across Ramanujam, Dr. Abdul Kalam, Mother Teresa &amp; Centenary Blocks — with cash prizes, timings, photos, live alerts, and direct external registration links.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="#eventsSection" class="btn btn-primary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Explore Forecast
+          </a>
+          <button class="btn btn-glass btn-lg" id="enableAlertsHeroBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Get Live Alerts
+          </button>
+          <a href="#aboutUniversity" class="btn btn-outline btn-lg">
+            About University
+          </a>
+        </div>
+
+        <!-- Colorful Quick Stats Row -->
+        <div class="stats-grid" id="heroStats">
+          <div class="stat-card stat-violet">
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-label">Upcoming Events</span>
+          </div>
+          <div class="stat-card stat-coral">
+            <span class="stat-value" id="statPrize">₹0</span>
+            <span class="stat-label">Total Cash Prizes</span>
+          </div>
+          <div class="stat-card stat-emerald">
+            <span class="stat-value" id="statStudents">0</span>
+            <span class="stat-label">For Students</span>
+          </div>
+          <div class="stat-card stat-amber">
+            <span class="stat-value" id="statStaff">0</span>
+            <span class="stat-label">For Staff / All</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Spotlight Event Card -->
+      <div class="hero-spotlight" id="heroSpotlight" aria-live="polite"></div>
+    </section>
+
+    <!-- Category Visual Forecast Ribbon -->
+    <section class="container category-ribbon" aria-label="Quick category breakdown">
+      <button class="ribbon-card ribbon-all active" data-cat-jump="All">
+        <span class="ribbon-icon">🌈</span>
+        <div>
+          <strong>All Events</strong>
+          <small id="cntAll">0 upcoming</small>
+        </div>
+      </button>
+      <button class="ribbon-card ribbon-tech" data-cat-jump="Technical">
+        <span class="ribbon-icon">💻</span>
+        <div>
+          <strong>Technical</strong>
+          <small id="cntTech">0 upcoming</small>
+        </div>
+      </button>
+      <button class="ribbon-card ribbon-nontech" data-cat-jump="Non-Technical">
+        <span class="ribbon-icon">🎨</span>
+        <div>
+          <strong>Non-Technical</strong>
+          <small id="cntNonTech">0 upcoming</small>
+        </div>
+      </button>
+      <button class="ribbon-card ribbon-sports" data-cat-jump="Sports">
+        <span class="ribbon-icon">🏆</span>
+        <div>
+          <strong>Sports</strong>
+          <small id="cntSports">0 upcoming</small>
+        </div>
+      </button>
+      <button class="ribbon-card ribbon-cultural" data-cat-jump="Cultural">
+        <span class="ribbon-icon">🎤</span>
+        <div>
+          <strong>Cultural (RAIN)</strong>
+          <small id="cntCultural">0 upcoming</small>
+        </div>
+      </button>
+      <button class="ribbon-card ribbon-workshop" data-cat-jump="Workshop">
+        <span class="ribbon-icon">🎓</span>
+        <div>
+          <strong>Workshop / FDP</strong>
+          <small id="cntWorkshop">0 upcoming</small>
+        </div>
+      </button>
+    </section>
+
+    <!-- Main Events Forecast & Controls Section -->
+    <section class="container events-section" id="eventsSection">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Maduravoyal Campus Event Forecast</h2>
+          <p class="section-sub">Filter by category, check whether an event is for <strong>Staff</strong> or <strong>Students (Non-Staff)</strong>, and click <em>Notify Me</em> for updates.</p>
+        </div>
+        <div class="view-switcher" role="tablist" aria-label="Choose view mode">
+          <button class="view-btn active" data-view="grid" role="tab" aria-selected="true" title="Card Grid View">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Grid
+          </button>
+          <button class="view-btn" data-view="timeline" role="tab" aria-selected="false" title="Forecast Timeline View">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/></svg>
+            Forecast
+          </button>
+          <button class="view-btn" data-view="calendar" role="tab" aria-selected="false" title="Monthly Calendar View">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Calendar
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="Search Techastra, RAIN, Ramanujam Block, prize, dept..." aria-label="Search events" />
+          <button class="search-clear" id="searchClearBtn" hidden aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="audience-pills" role="group" aria-label="Filter by audience">
+          <button class="aud-pill active" data-audience="All">All Audiences</button>
+          <button class="aud-pill aud-student" data-audience="Students">🎒 Students (Non-Staff)</button>
+          <button class="aud-pill aud-staff" data-audience="Staff">👨‍🏫 Staff / Faculty</button>
+          <button class="aud-pill aud-both" data-audience="Both">🌟 Open to All</button>
+        </div>
+
+        <div class="filter-right">
+          <select id="sortSelect" class="select-control" aria-label="Sort events">
+            <option value="soonest">Sort: Soonest First</option>
+            <option value="prize">Sort: Highest Prize</option>
+            <option value="updated">Sort: Recently Updated</option>
+            <option value="saved">Sort: My Alerted Events</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active Filter Feedback -->
+      <div class="results-meta" id="resultsMeta"></div>
+
+      <!-- View Containers -->
+      <div id="gridViewContainer" class="events-grid"></div>
+      <div id="timelineViewContainer" class="timeline-view" hidden></div>
+      <div id="calendarViewContainer" class="calendar-view" hidden></div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-emoji">🔍</div>
+        <h3>No matching events found</h3>
+        <p>Try clearing your filters — or log in as Admin to post a new event for Maduravoyal campus.</p>
+        <button class="btn btn-primary" id="emptyResetBtn">Show All Events</button>
+      </div>
+    </section>
+
+    <!-- Empty removed Campus Gallery section -->
+    <!-- Official Sources: Website, Google, Instagram, YouTube, Maps -->
+    <section class="container sources-section" id="officialSources">
+      <div class="section-header" style="margin-bottom:14px">
+        <div>
+          <h2 class="section-title">🌐 Official Sources &amp; Social Connect</h2>
+          <p class="section-sub">Verify updates, view campus maps, photos, and highlights across official Dr. M.G.R. University platforms.</p>
+        </div>
+        <button class="btn btn-outline btn-sm admin-only" id="editSourcesBtn">✏️ Edit Social Links</button>
+      </div>
+      <div class="sources-grid" id="sourcesGrid"></div>
+    </section>
+
+    <!-- How Alerts & External Registration Work Strip -->
+    <section class="container info-banner">
+      <div class="info-card info-pink">
+        <div class="info-icon">🔗</div>
+        <h3>One-Link Registration</h3>
+        <p>No duplicate forms! Event admins paste a single Google Form, Unstop, or portal link. Clicking <strong>Register Now</strong> takes you straight there.</p>
+      </div>
+      <div class="info-card info-blue">
+        <div class="info-icon">🔐</div>
+        <h3>Student &amp; Admin Access</h3>
+        <p>Students view events, prizes, and live alerts safely. Admins log in to post events, edit venues, and send broadcasts.</p>
+      </div>
+      <div class="info-card info-green">
+        <div class="info-icon">🏷️</div>
+        <h3>Staff &amp; Student Tags</h3>
+        <p>Every event card clearly mentions below its title whether it's for <strong>Students (Non-Staff)</strong>, <strong>Staff / Faculty</strong>, or <strong>Open to All</strong>.</p>
+      </div>
+    </section>
+
+    <!-- About Dr. M.G.R. University, Maduravoyal Campus Directory -->
+    <section class="container uni-section" id="aboutUniversity">
+      <div class="uni-hero-banner">
+        <div class="uni-hero-left">
+          <div class="uni-badges-row">
+            <span class="uni-badge gold">★ NAAC A+ (CGPA 3.48 / 4.0)</span>
+            <span class="uni-badge blue">UGC Deemed-to-be University</span>
+            <span class="uni-badge teal">NIRF 151–200 Overall Band</span>
+          </div>
+          <h2>Dr. M.G.R. Educational and Research Institute</h2>
+          <p class="uni-lead">
+            Founded under the <strong>Tmt. Kannammal Educational Trust (1985)</strong> by Founder-President &amp; Chancellor <strong>Thiru A.C. Shanmugam</strong>, the institution began as an Engineering College in <strong>1988</strong> and was conferred Deemed-to-be University status in <strong>2003</strong>. Situated along Periyar E.V.R. High Road (NH-4 Highway) in <strong>Maduravoyal, Chennai</strong>, it unites engineering, medicine, dentistry, architecture, law, management, culinary arts, and sciences under one vibrant campus.
+          </p>
+          <div class="uni-cta-links">
+            <a href="https://drmgrdu.ac.in/" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">Official Website ↗</a>
+            <a href="mailto:contact@drmgrdu.ac.in" class="btn btn-uni-ghost btn-sm">✉ contact@drmgrdu.ac.in</a>
+            <a href="tel:+914423782176" class="btn btn-uni-ghost btn-sm">📞 +91 44 2378 2176</a>
+          </div>
+        </div>
+        <div class="uni-facts-grid">
+          <div class="uni-fact">
+            <span class="uf-num">1988</span>
+            <span class="uf-lbl">Established (Deemed 2003)</span>
+          </div>
+          <div class="uni-fact">
+            <span class="uf-num">A+</span>
+            <span class="uf-lbl">NAAC 3rd Cycle • 3.48</span>
+          </div>
+          <div class="uni-fact">
+            <span class="uf-num">10+</span>
+            <span class="uf-lbl">AC Seminar Halls</span>
+          </div>
+          <div class="uni-fact">
+            <span class="uf-num">100+</span>
+            <span class="uf-lbl">Digital Lecture Halls</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campus Blocks & Event Venues -->
+      <div class="uni-sub-grid">
+        <div class="uni-panel">
+          <div class="uni-panel-head">
+            <h3>🏛️ Maduravoyal Campus Blocks &amp; Venues</h3>
+            <p>Click any venue name to filter events happening there!</p>
+          </div>
+          <div class="venue-chips-grid" id="campusVenuesGrid"></div>
+        </div>
+
+        <div class="uni-panel">
+          <div class="uni-panel-head">
+            <h3>🎓 Faculties, Schools &amp; Constituent Colleges</h3>
+            <p>All departments hosting technical, non-tech, cultural &amp; staff events</p>
+          </div>
+          <div class="faculty-pills-grid" id="campusFacultiesGrid"></div>
+        </div>
+      </div>
+
+      <!-- Official Contact & Milestones Bar -->
+      <div class="uni-contact-strip">
+        <div class="uc-item">
+          <span class="uc-icon">📍</span>
+          <div>
+            <strong>Main Campus (Maduravoyal)</strong>
+            <small>Periyar E.V.R. High Road (NH-4), Maduravoyal, Chennai – 600 095, Tamil Nadu</small>
+          </div>
+        </div>
+        <div class="uc-item">
+          <span class="uc-icon">🏢</span>
+          <div>
+            <strong>Corporate Office</strong>
+            <small>No. 22 (Old No. 121), G.N. Chetty Road, T. Nagar, Chennai – 600 017</small>
+          </div>
+        </div>
+        <div class="uc-item">
+          <span class="uc-icon">☎️</span>
+          <div>
+            <strong>Campus Helpdesk</strong>
+            <small>044-2378 2176 / 2378 2186 • Corp: 044-2834 5166 • contact@drmgrdu.ac.in</small>
+          </div>
+        </div>
+        <div class="uc-item">
+          <span class="uc-icon">🏅</span>
+          <div>
+            <strong>Approvals &amp; Constituent Wings</strong>
+            <small>UGC • AICTE • NMC • DCI • A.C.S. Medical College (2008) • TMDCH (1991)</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand-name">Dr. M.G.R. <span>EventPulse</span></div>
+        <p class="footer-note">Student &amp; Staff Event Tracking Portal • Dr. M.G.R. Educational and Research Institute, Maduravoyal, Chennai – 600 095.</p>
+      </div>
+      <div class="footer-actions">
+        <button class="btn btn-outline btn-sm" id="footerRoleBtn">🔐 Admin Login</button>
+        <button class="btn btn-outline btn-sm" id="footerTestAlertBtn">🔔 Demo Alert</button>
+        <button class="btn btn-outline btn-sm admin-only" id="footerResetDataBtn">↺ Reset Sample Data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Notification Center Slide-Over Drawer -->
+  <div class="overlay" id="notifOverlay" hidden></div>
+  <aside class="drawer" id="notifDrawer" aria-label="Notification Center" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h3>MGR Campus Notifications</h3>
+        <p class="drawer-sub" id="notifSubtitle">Live alerts for students &amp; staff</p>
+      </div>
+      <div class="drawer-header-actions">
+        <button class="text-btn" id="markAllReadBtn">Mark all read</button>
+        <button class="icon-btn-sm" id="closeNotifBtn" aria-label="Close notifications">✕</button>
+      </div>
+    </div>
+    <div class="notif-filters">
+      <button class="notif-tab active" data-ntab="all">All</button>
+      <button class="notif-tab" data-ntab="update">Updates</button>
+      <button class="notif-tab" data-ntab="new">New Events</button>
+      <button class="notif-tab" data-ntab="reminder">Reminders</button>
+    </div>
+    <div class="drawer-body" id="notifList"></div>
+    <div class="drawer-footer">
+      <button class="btn btn-outline btn-sm" id="sendTestNotifBtn">Demo Update Alert</button>
+      <button class="text-btn danger admin-only" id="clearNotifsBtn">Clear All</button>
+    </div>
+  </aside>
+
+  <!-- Event Details Modal -->
+  <div class="modal-backdrop" id="detailModalBackdrop" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+      <button class="modal-close" id="closeDetailModalBtn" aria-label="Close details">✕</button>
+      <div id="detailModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox for Full-Size Photos -->
+  <div class="lightbox" id="photoLightbox" hidden>
+    <button class="lightbox-close" id="closeLightboxBtn" aria-label="Close photo">✕</button>
+    <img id="lightboxImg" src="" alt="Campus or event photo preview" />
+  </div>
+
+  <!-- Student / Admin Role Access & Login Modal -->
+  <div class="modal-backdrop" id="roleModalBackdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle">
+      <button class="modal-close" id="closeRoleModalBtn" aria-label="Close access modal">✕</button>
+      <div class="modal-head">
+        <span class="modal-eyebrow">Two-Role Campus Portal</span>
+        <h2 id="roleModalTitle">Choose Access Mode</h2>
+        <p class="modal-sub">Students browse &amp; get alerts. Admins manage events, photos &amp; announcements.</p>
+      </div>
+
+      <div class="role-grid">
+        <button type="button" class="role-choice-card active" id="chooseStudentCard">
+          <span class="role-choice-icon">🎓</span>
+          <strong>Student / Staff Viewer</strong>
+          <small>View upcoming events, cash prizes, campus photos, live alerts &amp; open external registration links.</small>
+        </button>
+        <button type="button" class="role-choice-card" id="chooseAdminCard">
+          <span class="role-choice-icon">🔐</span>
+          <strong>Admin / Organizer</strong>
+          <small>Post new events, edit venue/timing/prize, delete events, upload photos &amp; broadcast live alerts.</small>
+        </button>
+      </div>
+
+      <form id="adminLoginForm" class="login-form-area" hidden>
+        <div class="form-group">
+          <label for="adminUserInput">Admin Username</label>
+          <input type="text" id="adminUserInput" placeholder="admin" value="admin" required />
+        </div>
+        <div class="form-group">
+          <label for="adminPassInput">Admin Passcode</label>
+          <input type="password" id="adminPassInput" placeholder="Enter admin passcode" required />
+        </div>
+        <p class="login-error" id="adminLoginError" hidden></p>
+        <div class="login-hint">
+          <strong>Demo Login:</strong> username <code>admin</code> • passcode <code>admin@123</code><br/>
+          <small>Change this passcode inside <strong>Admin Settings</strong> after logging in.</small>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Unlock Admin Access 🔓</button>
+      </form>
+
+      <div class="login-form-area" id="studentContinueArea">
+        <button type="button" class="btn btn-register btn-lg" id="stayStudentBtn" style="width:100%">Continue in Student Access 🎓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Broadcast Announcement Modal -->
+  <div class="modal-backdrop" id="broadcastModalBackdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="broadcastTitle">
+      <button class="modal-close" id="closeBroadcastBtn" aria-label="Close">✕</button>
+      <div class="modal-head">
+        <span class="modal-eyebrow">Admin Broadcast</span>
+        <h2 id="broadcastTitle">Send Campus-Wide Alert</h2>
+        <p class="modal-sub">Push an urgent announcement straight to the ticker, Notification Center, and popup alerts.</p>
+      </div>
+      <form id="broadcastForm" class="login-form-area" style="padding-top:8px">
+        <div class="form-group">
+          <label for="bcKind">Alert Type</label>
+          <select id="bcKind">
+            <option value="update">📢 Venue / Schedule Update</option>
+            <option value="prize">🏆 Cash Prize Announcement</option>
+            <option value="reminder">⏰ Deadline Reminder</option>
+            <option value="new">🎉 Special Campus Notice</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bcTitle">Headline *</label>
+          <input type="text" id="bcTitle" required placeholder="e.g., RAIN Pro-Show Gate Timing Changed!" />
+        </div>
+        <div class="form-group">
+          <label for="bcMessage">Message *</label>
+          <textarea id="bcMessage" rows="3" required placeholder="e.g., All students and staff report at Ramanujam Block Main Gate by 4:15 PM with ID card."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%">🚀 Broadcast Live Alert</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Settings Modal (Passcode & Official Social Links) -->
+  <div class="modal-backdrop" id="adminSettingsBackdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="adminSettingsTitle">
+      <button class="modal-close" id="closeAdminSettingsBtn" aria-label="Close">✕</button>
+      <div class="modal-head">
+        <span class="modal-eyebrow">Admin Configuration</span>
+        <h2 id="adminSettingsTitle">Admin Settings &amp; Sources</h2>
+        <p class="modal-sub">Update your Admin passcode and official social media / Google links.</p>
+      </div>
+      <form id="adminSettingsForm" class="login-form-area" style="padding-top:8px">
+        <div class="form-group">
+          <label for="setAdminPass">Change Admin Passcode</label>
+          <input type="text" id="setAdminPass" required placeholder="e.g., admin@123" />
+        </div>
+        <div class="form-group">
+          <label for="setInstagramUrl">Instagram Profile / Tag Link</label>
+          <input type="url" id="setInstagramUrl" placeholder="https://www.instagram.com/..." />
+        </div>
+        <div class="form-group">
+          <label for="setYoutubeUrl">YouTube Channel Link</label>
+          <input type="url" id="setYoutubeUrl" placeholder="https://www.youtube.com/@MGRERI" />
+        </div>
+        <div class="form-group">
+          <label for="setWebsiteUrl">Official Website Link</label>
+          <input type="url" id="setWebsiteUrl" placeholder="https://drmgrdu.ac.in/" />
+        </div>
+        <div class="form-group">
+          <label for="setMapsUrl">Google Maps Main Campus Link</label>
+          <input type="url" id="setMapsUrl" placeholder="https://www.google.com/maps/..." />
+        </div>
+        <div class="login-hint">
+          <small><strong>Note:</strong> Because this runs without a server, Admin passcode &amp; edits stay in this browser. For real multi-phone live syncing &amp; server-side security, see the free Firebase/Supabase deployment guide in <code>README.md</code>.</small>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Save Admin Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Event Modal (Admin Only — Registration Link ONLY!) -->
+  <div class="modal-backdrop" id="eventFormBackdrop" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="eventFormTitle">
+      <button class="modal-close" id="closeEventFormBtn" aria-label="Close form">✕</button>
+      <div class="modal-head">
+        <span class="modal-eyebrow" id="eventFormEyebrow">Admin Organizer Studio</span>
+        <h2 id="eventFormTitle">Post New Upcoming Event</h2>
+        <p class="modal-sub">Add thumbnail photos, timing, Maduravoyal campus venue, cash prize, audience (Staff / Students), and paste <strong>one external registration link</strong>.</p>
+      </div>
+
+      <form id="eventForm" class="event-form">
+        <input type="hidden" id="evId" />
+
+        <!-- Single Registration Link Highlight Box -->
+        <div class="reg-link-box">
+          <label for="evRegLink" class="reg-link-label">
+            <span>🔗 External Registration Form Link</span>
+            <span class="reg-pill">Paste link only</span>
+          </label>
+          <input type="url" id="evRegLink" placeholder="https://forms.gle/... or https://unstop.com/..." />
+          <small class="help-text">Students/staff will be sent directly to this link to register and manage their entry. No separate registration form is created on this website.</small>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label for="evTitle">Event Title *</label>
+            <input type="text" id="evTitle" required placeholder="e.g., Techastra National Technical Symposium 2026" />
+          </div>
+
+          <div class="form-group">
+            <label for="evCategory">Category *</label>
+            <select id="evCategory" required>
+              <option value="Technical">💻 Technical</option>
+              <option value="Non-Technical">🎨 Non-Technical</option>
+              <option value="Sports">🏆 Sports</option>
+              <option value="Cultural">🎤 Cultural</option>
+              <option value="Workshop">🎓 Workshop / Seminar / FDP</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="evAudience">Who Is This Event For? *</label>
+            <select id="evAudience" required>
+              <option value="Students">🎒 Students (Non-Staff)</option>
+              <option value="Staff">👨‍🏫 Staff / Faculty Only</option>
+              <option value="Both">🌟 Open to All (Students &amp; Staff)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="evDate">Event Date *</label>
+            <input type="date" id="evDate" required />
+          </div>
+
+          <div class="form-group">
+            <label for="evDeadline">Registration Deadline</label>
+            <input type="date" id="evDeadline" />
+          </div>
+
+          <div class="form-group">
+            <label for="evStartTime">Start Time *</label>
+            <input type="time" id="evStartTime" required />
+          </div>
+
+          <div class="form-group">
+            <label for="evEndTime">End Time *</label>
+            <input type="time" id="evEndTime" required />
+          </div>
+
+          <div class="form-group">
+            <label for="evVenue">Venue / Campus Block / Hall *</label>
+            <input type="text" id="evVenue" list="mgrVenuesList" required placeholder="e.g., Main University Auditorium, Ramanujam Block" />
+            <datalist id="mgrVenuesList"></datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="evPrize">Cash Prize / Perks</label>
+            <input type="text" id="evPrize" placeholder="e.g., ₹50,000 Cash Prize + Trophies" />
+          </div>
+
+          <div class="form-group">
+            <label for="evPrizeNumeric">Prize Amount (₹, for sorting)</label>
+            <input type="number" id="evPrizeNumeric" min="0" step="100" placeholder="e.g., 50000" />
+          </div>
+
+          <div class="form-group">
+            <label for="evStatus">Event Status</label>
+            <select id="evStatus">
+              <option value="Upcoming">Upcoming</option>
+              <option value="Closing Soon">Closing Soon</option>
+              <option value="Live Today">Live Today</option>
+              <option value="Postponed">Postponed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="evOrganizer">Faculty / Department / Club *</label>
+            <input type="text" id="evOrganizer" list="mgrDeptsList" required placeholder="e.g., Dept. of CSE • Faculty of Engineering & Technology" />
+            <datalist id="mgrDeptsList"></datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="evContact">Contact Info (Optional)</label>
+            <input type="text" id="evContact" placeholder="e.g., Coordinator / +91 98400 00000" />
+          </div>
+
+          <div class="form-group span-2">
+            <label for="evDescription">Event Description &amp; Details *</label>
+            <textarea id="evDescription" rows="3" required placeholder="Share full event schedule, team size, eligibility, cash prize split, and reporting block..."></textarea>
+          </div>
+
+          <div class="form-group span-2">
+            <label for="evHighlights">Highlights / Tags (comma-separated)</label>
+            <input type="text" id="evHighlights" placeholder="e.g., Inter-Collegiate, Free Lunch, Certificate, Cash Prize" />
+          </div>
+
+          <!-- Thumbnail Photo Picker / Uploader -->
+          <div class="form-group span-2 photo-manager">
+            <label>Event Thumbnail Photo</label>
+            <div class="photo-input-row">
+              <input type="text" id="evThumbnailUrl" placeholder="Paste image URL or choose/upload below" />
+              <label class="btn btn-outline btn-sm upload-btn">
+                📁 Upload Photo
+                <input type="file" id="evThumbnailFile" accept="image/*" hidden />
+              </label>
+            </div>
+            <div class="preset-thumbs" id="presetThumbs" aria-label="Choose a preset event thumbnail"></div>
+            <div class="thumb-preview-wrap" id="thumbPreviewWrap" hidden>
+              <img id="thumbPreviewImg" src="" alt="Thumbnail preview" />
+              <span class="thumb-preview-label">Active Thumbnail</span>
+            </div>
+          </div>
+
+          <!-- Extra Gallery Photos -->
+          <div class="form-group span-2">
+            <label>Additional Event Photos (Optional Gallery)</label>
+            <div class="photo-input-row">
+              <input type="url" id="evExtraPhotoUrl" placeholder="Paste extra photo URL and click Add" />
+              <button type="button" class="btn btn-outline btn-sm" id="addExtraPhotoBtn">+ Add URL</button>
+              <label class="btn btn-outline btn-sm upload-btn">
+                + Upload
+                <input type="file" id="evExtraPhotoFile" accept="image/*" multiple hidden />
+              </label>
+            </div>
+            <div class="extra-photos-strip" id="extraPhotosStrip"></div>
+          </div>
+
+          <!-- Custom Update Note (shown when editing) -->
+          <div class="form-group span-2 update-note-box" id="updateNoteBox" hidden>
+            <label for="evUpdateNote">📢 Update Alert Message (sent to everyone)</label>
+            <input type="text" id="evUpdateNote" placeholder="e.g., Venue shifted to Centenary Block Seminar Hall and prize pool increased!" />
+            <small class="help-text">We also automatically detect any changes to date, timing, venue, prize, link, or audience and notify everyone.</small>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <button type="button" class="btn btn-ghost" id="cancelEventFormBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-lg" id="submitEventBtn">
+            🚀 Publish Event &amp; Notify Everyone
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Alert Preferences Modal -->
+  <div class="modal-backdrop" id="prefsModalBackdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="prefsModalTitle">
+      <button class="modal-close" id="closePrefsModalBtn" aria-label="Close preferences">✕</button>
+      <div class="modal-head">
+        <span class="modal-eyebrow">Smart Campus Notifications</span>
+        <h2 id="prefsModalTitle">Your Alert Preferences</h2>
+        <p class="modal-sub">Choose which Dr. M.G.R. University events and updates trigger live pop-up alerts.</p>
+      </div>
+
+      <div class="prefs-body">
+        <div class="pref-section">
+          <div class="pref-toggle-row">
+            <div>
+              <strong>Browser Push Alerts</strong>
+              <small>Show system notifications even when switching tabs</small>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="browserPushBtn">Enable</button>
+          </div>
+          <div class="pref-toggle-row">
+            <div>
+              <strong>Live In-App Toast Alerts</strong>
+              <small>Show colorful popup banners for updates &amp; new events</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="prefToasts" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="pref-toggle-row">
+            <div>
+              <strong>Alert Sound Chime</strong>
+              <small>Soft subtle chime when a new event alert arrives</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="prefSound" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pref-section">
+          <h4>Notify Me For Categories</h4>
+          <div class="chip-toggles" id="prefCategories">
+            <label class="chip-check"><input type="checkbox" value="Technical" checked /><span>💻 Technical</span></label>
+            <label class="chip-check"><input type="checkbox" value="Non-Technical" checked /><span>🎨 Non-Technical</span></label>
+            <label class="chip-check"><input type="checkbox" value="Sports" checked /><span>🏆 Sports</span></label>
+            <label class="chip-check"><input type="checkbox" value="Cultural" checked /><span>🎤 Cultural</span></label>
+            <label class="chip-check"><input type="checkbox" value="Workshop" checked /><span>🎓 Workshop / FDP</span></label>
+          </div>
+        </div>
+
+        <div class="pref-section">
+          <h4>Notify Me For Audience</h4>
+          <div class="chip-toggles" id="prefAudiences">
+            <label class="chip-check"><input type="checkbox" value="Students" checked /><span>🎒 Students</span></label>
+            <label class="chip-check"><input type="checkbox" value="Staff" checked /><span>👨‍🏫 Staff</span></label>
+            <label class="chip-check"><input type="checkbox" value="Both" checked /><span>🌟 Open to All</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn btn-outline btn-sm" id="testPrefAlertBtn">Test Alert</button>
+        <button type="button" class="btn btn-primary btn-sm" id="savePrefsBtn">Save Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
