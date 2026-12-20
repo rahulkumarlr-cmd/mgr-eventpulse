@@ -114,13 +114,13 @@
       btn.classList.remove("student");
       btn.classList.add("admin");
       icon.textContent = "🛡️";
-      txt.textContent = "Admin Mode";
+      txt.textContent = "Admin";
       if (footerBtn) footerBtn.textContent = "🛡️ Admin Active (Switch)";
     } else {
       btn.classList.remove("admin");
       btn.classList.add("student");
-      icon.textContent = "🎓";
-      txt.textContent = "Student • Admin Login";
+      icon.textContent = "🔐";
+      txt.textContent = "Admin Login";
       if (footerBtn) footerBtn.textContent = "🔐 Admin Login";
     }
   }
@@ -1421,7 +1421,7 @@
     document.getElementById("searchClearBtn").hidden = true;
     document.getElementById("sortSelect").value = "soonest";
     document.querySelectorAll(".aud-pill").forEach((b) => b.classList.toggle("active", b.dataset.audience === "All"));
-    document.querySelectorAll(".nav-link").forEach((l) => l.classList.toggle("active", l.dataset.nav === "all"));
+    document.querySelectorAll(".nav-link, .mnav-link").forEach((l) => l.classList.toggle("active", l.dataset.nav === "all"));
     renderCategoryCounts();
     renderEvents();
   }
@@ -1590,12 +1590,11 @@
       document.getElementById("alertTicker").classList.add("hidden");
     });
 
-    // Nav quick filters
-    document.querySelectorAll(".nav-link").forEach((link) => {
+    // Desktop & Mobile quick nav filters
+    document.querySelectorAll(".nav-link, .mnav-link").forEach((link) => {
       link.addEventListener("click", () => {
-        document.querySelectorAll(".nav-link").forEach((l) => l.classList.remove("active"));
-        link.classList.add("active");
         const nav = link.dataset.nav;
+        document.querySelectorAll(".nav-link, .mnav-link").forEach((l) => l.classList.toggle("active", l.dataset.nav === nav));
         if (nav === "about") return;
         if (nav === "all") {
           state.category = "All";

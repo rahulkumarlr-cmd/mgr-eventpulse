@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body class="role-student">
   <!-- Decorative Colorful Ambient Blobs -->
@@ -109,16 +109,28 @@
         <!-- Role Access Switcher (Student / Admin Login) -->
         <button class="role-badge-btn student" id="roleSwitchBtn" title="Switch between Student View and Admin Login">
           <span id="roleBtnIcon">🎓</span>
-          <span id="roleBtnText">Student • Admin Login</span>
+          <span id="roleBtnText">Admin Login</span>
         </button>
 
         <!-- Post Event Button (Admin Only!) -->
-        <button class="btn btn-primary btn-sm admin-only" id="addEventBtn">
+        <button class="btn btn-primary btn-sm admin-only nav-post-btn" id="addEventBtn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           <span>Post Event</span>
         </button>
       </div>
     </div>
+
+    <!-- Mobile / Tablet Scrollable Quick Navigation Bar -->
+    <nav class="mobile-nav-strip" aria-label="Quick mobile navigation">
+      <a href="#eventsSection" class="mnav-link active" data-nav="all">All Events</a>
+      <a href="#eventsSection" class="mnav-link" data-nav="Technical">Technical</a>
+      <a href="#eventsSection" class="mnav-link" data-nav="Non-Technical">Non-Tech</a>
+      <a href="#eventsSection" class="mnav-link" data-nav="Sports">Sports</a>
+      <a href="#eventsSection" class="mnav-link" data-nav="Cultural">RAIN</a>
+      <a href="#eventsSection" class="mnav-link" data-nav="staff">For Staff</a>
+      <a href="#aboutUniversity" class="mnav-link" data-nav="about">Campus Info</a>
+      <a href="#officialSources" class="mnav-link" data-nav="about">Links</a>
+    </nav>
   </header>
 
   <main id="top">
@@ -820,7 +832,7 @@
   <!-- Live Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

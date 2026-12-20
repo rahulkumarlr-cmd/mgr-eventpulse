@@ -66,6 +66,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -75,7 +76,13 @@ body {
   color: var(--text);
   line-height: 1.5;
   overflow-x: hidden;
+  width: 100%;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+button, a, select, input, textarea {
+  touch-action: manipulation;
 }
 
 img {
@@ -2421,40 +2428,249 @@ body.role-student .admin-only { display: none !important; }
 .src-youtube { background: linear-gradient(135deg, #dc2626, #f97316); }
 .src-maps { background: linear-gradient(135deg, #059669, #0ea5e9); }
 
+/* Mobile Scrollable Quick Nav (hidden on desktop) */
+.mobile-nav-strip {
+  display: none;
+  gap: 6px;
+  padding: 6px 14px 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  border-top: 1px solid var(--border);
+}
+.mobile-nav-strip::-webkit-scrollbar { display: none; }
+.mnav-link {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.mnav-link.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
 /* ---------- Responsive ---------- */
+@media (max-width: 1180px) {
+  .nav-links { display: none; }
+  .mobile-nav-strip { display: flex; }
+}
+
 @media (max-width: 1080px) {
-  .hero { grid-template-columns: 1fr; padding-top: 24px; }
-  .uni-hero-banner { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; padding-top: 22px; gap: 24px; }
+  .uni-hero-banner { grid-template-columns: 1fr; padding: 22px 20px; }
   .uni-sub-grid { grid-template-columns: 1fr; }
   .uni-contact-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sources-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .bento-gallery { grid-template-columns: repeat(2, 1fr); }
-  .bento-card.bento-main { grid-row: span 1; grid-column: span 2; }
   .category-ribbon { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nav-links { display: none; }
 }
 
 @media (max-width: 720px) {
-  .uni-topbar-text { font-size: 0.69rem; }
-  .sources-grid { grid-template-columns: 1fr 1fr; }
-  .bento-gallery { grid-template-columns: 1fr; grid-auto-rows: 190px; }
-  .bento-card.bento-main { grid-column: span 1; }
-  .role-grid { grid-template-columns: 1fr; }
+  .container { width: calc(100% - 24px); }
+
+  /* Top institutional strip */
+  .uni-topbar-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-block: 6px;
+  }
+  .uni-topbar-text { font-size: 0.68rem; line-height: 1.3; }
+  .uni-topbar-right { font-size: 0.72rem; }
+
+  /* Admin banner stacks cleanly */
+  .admin-banner-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .admin-banner-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .admin-banner-actions .btn { width: 100%; font-size: 0.78rem; padding: 8px 10px; }
+
+  /* Alert ticker compact */
+  .alert-ticker { padding: 6px 10px; gap: 8px; font-size: 0.76rem; }
+  .ticker-badge { font-size: 0.64rem; padding: 2px 8px; }
+
+  /* Navbar — strictly stays inside phone width, zero clipping! */
+  .nav-inner {
+    height: auto;
+    min-height: 60px;
+    padding-block: 8px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .brand { min-width: 0; gap: 8px; flex: 1; }
+  .brand-logo { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; }
+  .brand-logo svg { width: 19px; height: 19px; }
+  .brand-text { min-width: 0; }
+  .brand-name {
+    font-size: 0.96rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-tagline { display: none; }
+
+  .nav-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .role-badge-btn {
+    padding: 6px 10px;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+  .nav-post-btn {
+    display: none !important; /* Available right above in Admin Banner on mobile */
+  }
+
+  /* Hero mobile polish */
+  .hero { padding: 18px 0 20px; gap: 20px; }
+  .hero-pill { font-size: 0.72rem; padding: 5px 10px; max-width: 100%; }
+  .hero-pill span:last-child { line-height: 1.3; }
+  .hero-title { font-size: 1.95rem; line-height: 1.12; }
+  .hero-motto { font-size: 0.84rem; display: block; }
+  .hero-subtitle { font-size: 0.92rem; margin-bottom: 18px; }
+  .hero-cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .hero-cta-row .btn-lg {
+    padding: 11px 12px;
+    font-size: 0.84rem;
+    width: 100%;
+  }
+  .hero-cta-row a[href="#aboutUniversity"] {
+    grid-column: span 2;
+  }
+
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .stat-card { padding: 11px 10px; }
+  .stat-value { font-size: 1.2rem; }
+  .stat-label { font-size: 0.69rem; }
+
+  .spotlight-title { font-size: 1.15rem; }
+  .spotlight-actions { flex-wrap: wrap; }
+  .spotlight-actions .btn { min-width: 110px; }
+
+  /* Category ribbon & section header */
+  .category-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px auto 26px; }
+  .ribbon-card { padding: 10px; gap: 8px; }
+  .ribbon-icon { width: 32px; height: 32px; font-size: 1rem; }
+  .ribbon-card strong { font-size: 0.8rem; }
+  .ribbon-card small { font-size: 0.67rem; }
+
+  .section-title { font-size: 1.42rem; }
+  .section-sub { font-size: 0.85rem; }
+  .view-switcher { width: 100%; justify-content: space-between; }
+  .view-btn { flex: 1; justify-content: center; padding: 8px 8px; font-size: 0.78rem; }
+
+  /* Filter bar stacks neatly with zero overflow */
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px;
+    gap: 10px;
+  }
+  .search-box { min-width: 0; width: 100%; }
+  .audience-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .audience-pills::-webkit-scrollbar { display: none; }
+  .aud-pill { flex: 0 0 auto; white-space: nowrap; font-size: 0.75rem; padding: 7px 10px; }
+  .filter-right, .select-control { width: 100%; }
+
+  /* Events cards & timeline & calendar */
+  .events-grid { grid-template-columns: 1fr; gap: 16px; }
+  .card-title { font-size: 1.06rem; }
+  .tl-item { grid-template-columns: 1fr; gap: 10px; }
+  .tl-thumb { width: 100%; height: 155px; }
+  .tl-actions { flex-direction: row; min-width: 0; }
+  .tl-actions .btn { flex: 1; }
+  .timeline-list { padding-left: 12px; margin-left: 4px; }
+
+  .calendar-view { padding: 12px; }
+  .cal-header { flex-direction: column; align-items: stretch; gap: 10px; }
+  .cal-nav { justify-content: space-between; }
+  .cal-nav .btn { flex: 1; }
+  .cal-grid { gap: 4px; }
+  .cal-dow { font-size: 0.66rem; }
+  .cal-cell { min-height: 54px; padding: 4px; border-radius: 8px; }
+  .cal-day-num { font-size: 0.72rem; }
+  .cal-ev-dot { font-size: 0; height: 7px; padding: 0; border-radius: 50%; width: 7px; display: inline-block; margin: 1px; }
+
+  /* Sources, Info & University section */
+  .sources-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .source-card { padding: 14px 12px; }
+  .source-card:last-child { grid-column: span 2; }
+  .info-banner { grid-template-columns: 1fr; gap: 12px; }
+  .uni-hero-banner { padding: 18px 16px; gap: 18px; }
+  .uni-cta-links .btn { flex: 1 1 auto; }
+  .uni-facts-grid { gap: 8px; }
+  .uni-fact { padding: 12px 8px; }
+  .uf-num { font-size: 1.35rem; }
+  .uni-panel { padding: 15px; }
   .venue-chips-grid { grid-template-columns: 1fr; }
   .uni-contact-strip { grid-template-columns: 1fr; }
-  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .category-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .events-grid { grid-template-columns: 1fr; }
-  .info-banner { grid-template-columns: 1fr; }
-  .tl-item { grid-template-columns: 1fr; }
-  .tl-thumb { width: 100%; height: 150px; }
-  .tl-actions { flex-direction: row; }
+  .footer-inner { flex-direction: column; align-items: flex-start; }
+  .footer-actions { width: 100%; }
+  .footer-actions .btn { flex: 1; }
+
+  /* Modals strictly fit inside mobile viewport with visible close button */
+  .modal-backdrop {
+    align-items: flex-start;
+    padding: 12px;
+  }
+  .modal {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 20px;
+  }
+  .modal-head { padding: 18px 18px 10px; }
+  .modal-head h2 { font-size: 1.25rem; padding-right: 34px; }
+  .role-grid { grid-template-columns: 1fr; padding: 6px 18px 12px; }
+  .login-form-area { padding: 0 18px 18px; }
+  .event-form { padding: 8px 18px 20px; }
+  .prefs-body { padding: 8px 18px 14px; }
+  .detail-body { padding: 16px 16px 20px; }
+  .detail-hero-overlay { left: 16px; right: 16px; bottom: 12px; }
   .form-grid { grid-template-columns: 1fr; }
   .form-group.span-2 { grid-column: span 1; }
   .detail-info-grid { grid-template-columns: 1fr; }
   .preset-thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cal-cell { min-height: 62px; padding: 4px; }
-  .cal-ev-dot { font-size: 0; height: 7px; padding: 0; border-radius: 50%; width: 7px; display: inline-block; margin: 1px; }
-  .brand-tagline { display: none; }
+  .form-footer { flex-wrap: wrap; }
+  .form-footer .btn { flex: 1; }
+  .toast-container { right: 12px; left: 12px; bottom: 12px; width: auto; }
+}
+
+@media (max-width: 400px) {
+  .brand-name { font-size: 0.86rem; }
+  .role-badge-btn { padding: 5px 8px; font-size: 0.68rem; }
+  .icon-btn { width: 32px; height: 32px; }
+  .hero-cta-row { grid-template-columns: 1fr; }
+  .hero-cta-row a[href="#aboutUniversity"] { grid-column: span 1; }
+  .sources-grid { grid-template-columns: 1fr; }
+  .source-card:last-child { grid-column: span 1; }
 }
