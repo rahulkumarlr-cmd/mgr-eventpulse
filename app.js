@@ -151,6 +151,15 @@
     return "";
   }
 
+  function safeVideoUrl(url) {
+    if (!url) return "";
+    const trimmed = url.trim();
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (/^data:video\//i.test(trimmed)) return trimmed;
+    if (/^assets\//i.test(trimmed)) return trimmed;
+    return "";
+  }
+
   function safeRegUrl(url) {
     if (!url) return "";
     const trimmed = url.trim();
@@ -355,11 +364,114 @@
     renderCategoryCounts();
     renderTicker();
     renderHeroSpotlight();
+    renderReels();
     renderEvents();
     renderSources();
     renderCampusDirectory();
     renderNotifBadge();
     renderNotifDrawer();
+  }
+
+  // ---------- Scroll-Driven Muted Video & Reel Autoplay ----------
+  let reelObserver = null;
+  function setupScrollAutoplay() {
+    if (reelObserver) reelObserver.disconnect();
+    const videos = document.querySelectorAll("video[data-autoplay-muted]");
+    const reelCards = document.querySelectorAll(".reel-card");
+
+    if (!("IntersectionObserver" in window)) {
+      videos.forEach((v) => v.play().catch(() => {}));
+      reelCards.forEach((c) => c.classList.add("is-playing"));
+      return;
+    }
+
+    reelObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const el = entry.target;
+        if (el.tagName === "VIDEO") {
+          if (entry.isIntersecting) {
+            el.muted = el.dataset.userUnmuted !== "true";
+            el.play().catch(() => {});
+          } else {
+            el.pause();
+          }
+        } else if (el.classList.contains("reel-card")) {
+          el.classList.toggle("is-playing", entry.isIntersecting);
+          const v = el.querySelector("video");
+          if (v) {
+            if (entry.isIntersecting) {
+              v.muted = v.dataset.userUnmuted !== "true";
+              v.play().catch(() => {});
+            } else {
+              v.pause();
+            }
+          }
+        }
+      });
+    }, { threshold: 0.25 });
+
+    videos.forEach((v) => reelObserver.observe(v));
+    reelCards.forEach((c) => reelObserver.observe(c));
+  }
+
+  function renderReels() {
+    const track = document.getElementById("reelsTrack");
+    if (!track) return;
+    const list = [...state.events].sort((a, b) => (b.videoUrl ? 1 : 0) - (a.videoUrl ? 1 : 0));
+    track.innerHTML = list.map((ev, i) => {
+      const aud = AUDIENCE_META[ev.audience] || AUDIENCE_META.Students;
+      const vid = safeVideoUrl(ev.videoUrl);
+      const poster = safeUrl(ev.thumbnail) || "assets/hackathon.jpg";
+      return `
+        <article class="reel-card ${i % 2 === 1 ? "alt-pan" : ""}" data-open-detail="${escapeHTML(ev.id)}" aria-label="${escapeHTML(ev.title)}">
+          <div class="reel-progress"><span></span></div>
+          ${vid
+            ? `<video class="reel-media-video" src="${escapeHTML(vid)}" poster="${escapeHTML(poster)}" muted loop playsinline preload="metadata" data-autoplay-muted="true"></video>`
+            : `<img class="reel-media-poster" src="${escapeHTML(poster)}" alt="${escapeHTML(ev.title)}" loading="lazy" />`}
+          <div class="reel-top-row">
+            <span class="reel-pill">
+              <span class="reel-live-dot"></span>
+              ${vid ? "VIDEO • MUTED" : "PREVIEW REEL"}
+            </span>
+            ${vid ? `<button type="button" class="mute-toggle-btn" data-toggle-mute title="Mute / Unmute video" aria-label="Toggle sound">🔇</button>` : ""}
+          </div>
+          <div class="reel-bottom">
+            <span class="cat-badge cat-${escapeHTML(ev.category)}" style="width:max-content;font-size:0.62rem;padding:2px 8px">${CAT_ICON[ev.category] || "✨"} ${escapeHTML(ev.category)}</span>
+            <h3 class="reel-title">${escapeHTML(ev.title)}</h3>
+            <div class="reel-meta">
+              <span>${aud.icon} ${escapeHTML(aud.short)}</span>
+              <span>${countdownLabel(ev)}</span>
+            </div>
+            ${ev.prize ? `<div class="reel-prize">🏆 ${escapeHTML(ev.prize)}</div>` : ""}
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    track.querySelectorAll(".reel-card").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-toggle-mute]")) return;
+        openEventDetail(card.dataset.openDetail);
+      });
+    });
+    wireMuteButtons(track);
+    setupScrollAutoplay();
+  }
+
+  function wireMuteButtons(scope) {
+    scope.querySelectorAll("[data-toggle-mute]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const container = btn.closest(".reel-card, .card-thumb");
+        const video = container?.querySelector("video");
+        if (!video) return;
+        const willUnmute = video.muted;
+        video.muted = !willUnmute;
+        video.dataset.userUnmuted = willUnmute ? "true" : "false";
+        btn.textContent = willUnmute ? "🔊" : "🔇";
+        if (willUnmute) video.play().catch(() => {});
+      });
+    });
   }
 
   function renderSources() {
@@ -601,20 +713,28 @@
       const isSub = state.subs.includes(ev.id);
       const regUrl = safeRegUrl(ev.regLink);
       const photoCount = (ev.gallery || []).length;
+      const vidUrl = safeVideoUrl(ev.videoUrl);
+      const posterUrl = safeUrl(ev.thumbnail) || "assets/hackathon.jpg";
       const latestUpdate = (ev.updates || [])[0];
 
       return `
         <article class="event-card" data-id="${escapeHTML(ev.id)}">
           <div class="card-thumb" data-open-detail="${escapeHTML(ev.id)}">
-            <img src="${escapeHTML(safeUrl(ev.thumbnail) || "assets/hackathon.jpg")}" alt="${escapeHTML(ev.title)}" loading="lazy" />
+            ${vidUrl
+              ? `<video class="card-video" src="${escapeHTML(vidUrl)}" poster="${escapeHTML(posterUrl)}" muted loop playsinline preload="metadata" data-autoplay-muted="true"></video>`
+              : `<img src="${escapeHTML(posterUrl)}" alt="${escapeHTML(ev.title)}" loading="lazy" />`}
             <div class="card-thumb-top">
               <div class="card-top-badges">
                 <span class="cat-badge cat-${escapeHTML(ev.category)}">${CAT_ICON[ev.category] || "✨"} ${escapeHTML(ev.category)}</span>
+                ${vidUrl ? `<span class="video-chip">🎬 REEL</span>` : ""}
                 ${getStatusBadge(ev)}
               </div>
-              <button class="card-bell-btn ${isSub ? "subscribed" : ""}" data-toggle-sub="${escapeHTML(ev.id)}" title="${isSub ? "Alert enabled — click to mute" : "Notify me about updates"}" aria-label="Toggle event alert">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="${isSub ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-              </button>
+              <div style="display:flex;gap:6px;align-items:center">
+                ${vidUrl ? `<button type="button" class="mute-toggle-btn" data-toggle-mute title="Mute / Unmute" aria-label="Toggle video sound">🔇</button>` : ""}
+                <button class="card-bell-btn ${isSub ? "subscribed" : ""}" data-toggle-sub="${escapeHTML(ev.id)}" title="${isSub ? "Alert enabled — click to mute" : "Notify me about updates"}" aria-label="Toggle event alert">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="${isSub ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </button>
+              </div>
             </div>
             <div class="card-thumb-bottom">
               <span class="countdown-chip">${countdownLabel(ev)}</span>
@@ -668,6 +788,8 @@
     }).join("");
 
     wireCardActions(container);
+    wireMuteButtons(container);
+    setupScrollAutoplay();
   }
 
   function renderTimeline(list, container) {
@@ -727,6 +849,8 @@
       `).join("");
 
     wireCardActions(container);
+    wireMuteButtons(container);
+    setupScrollAutoplay();
   }
 
   function renderCalendar(container) {
@@ -962,6 +1086,22 @@
           </div>
         ` : ""}
 
+        ${safeVideoUrl(ev.videoUrl) ? `
+          <div>
+            <h4 style="margin:0 0 8px;font-family:var(--font-display)">🎬 Event Poster &amp; Promo Video</h4>
+            <div class="detail-media-grid">
+              <div class="detail-media-card">
+                <img src="${escapeHTML(safeUrl(ev.thumbnail) || "assets/hackathon.jpg")}" alt="Event poster" data-zoom-src="${escapeHTML(safeUrl(ev.thumbnail) || "assets/hackathon.jpg")}" />
+                <small>🖼️ Official Event Poster (Click to zoom)</small>
+              </div>
+              <div class="detail-media-card">
+                <video src="${escapeHTML(safeVideoUrl(ev.videoUrl))}" poster="${escapeHTML(safeUrl(ev.thumbnail) || "assets/hackathon.jpg")}" muted loop playsinline controls autoplay></video>
+                <small>🎥 Promo Video (Starts muted — tap speaker for audio)</small>
+              </div>
+            </div>
+          </div>
+        ` : ""}
+
         ${gallery.length ? `
           <div>
             <h4 style="margin:0 0 8px;font-family:var(--font-display)">Event Photos &amp; Thumbnails</h4>
@@ -1063,6 +1203,25 @@
     }
   }
 
+  function updateVideoPreview(src) {
+    const wrap = document.getElementById("videoPreviewWrap");
+    const player = document.getElementById("videoPreviewPlayer");
+    const clearBtn = document.getElementById("clearVideoBtn");
+    const safe = safeVideoUrl(src);
+    if (safe) {
+      player.src = safe;
+      player.muted = true;
+      player.play().catch(() => {});
+      wrap.hidden = false;
+      clearBtn.hidden = false;
+    } else {
+      player.pause();
+      player.removeAttribute("src");
+      wrap.hidden = true;
+      clearBtn.hidden = true;
+    }
+  }
+
   function renderExtraPhotosStrip() {
     const strip = document.getElementById("extraPhotosStrip");
     strip.innerHTML = state.formExtraPhotos.map((src, i) => `
@@ -1118,6 +1277,10 @@
     document.getElementById("evThumbnailUrl").value = thumb;
     updateThumbPreview(thumb);
     renderPresetThumbPicker(thumb);
+
+    const vid = ev ? (ev.videoUrl || "") : "";
+    document.getElementById("evVideoUrl").value = vid;
+    updateVideoPreview(vid);
 
     state.formExtraPhotos = ev ? [...(ev.gallery || []).filter((g) => g !== thumb)] : [];
     renderExtraPhotosStrip();
@@ -1194,6 +1357,7 @@
       description: document.getElementById("evDescription").value.trim(),
       highlights: document.getElementById("evHighlights").value.split(",").map((s) => s.trim()).filter(Boolean),
       thumbnail: thumbVal,
+      videoUrl: safeVideoUrl(document.getElementById("evVideoUrl").value),
       gallery: Array.from(new Set([thumbVal, ...state.formExtraPhotos]))
     };
 
@@ -1700,6 +1864,7 @@
 
     // Post / Edit event modal
     document.getElementById("addEventBtn").addEventListener("click", () => openEventForm());
+    document.getElementById("addReelQuickBtn")?.addEventListener("click", () => openEventForm());
     document.getElementById("closeEventFormBtn").addEventListener("click", closeEventForm);
     document.getElementById("cancelEventFormBtn").addEventListener("click", closeEventForm);
     document.getElementById("eventForm").addEventListener("submit", handleEventSubmit);
@@ -1709,6 +1874,31 @@
 
     // Thumbnail URL & file upload
     document.getElementById("evThumbnailUrl").addEventListener("input", (e) => updateThumbPreview(e.target.value));
+
+    // Promo Video URL & file upload
+    document.getElementById("evVideoUrl").addEventListener("input", (e) => updateVideoPreview(e.target.value));
+    document.getElementById("clearVideoBtn").addEventListener("click", () => {
+      document.getElementById("evVideoUrl").value = "";
+      updateVideoPreview("");
+    });
+    document.getElementById("evVideoFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 3.2 * 1024 * 1024) {
+        showToast("Video Too Large for Browser Storage", "Please paste a direct .mp4 URL (or use a clip under 3 MB) for fast mobile loading.", "info");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        document.getElementById("evVideoUrl").value = dataUrl;
+        updateVideoPreview(dataUrl);
+        showToast("Promo Video Ready 🎬", "It will autoplay muted as students scroll down!", "new");
+      };
+      reader.onerror = () => showToast("Upload Error", "Could not read that video file.", "info");
+      reader.readAsDataURL(file);
+    });
     document.getElementById("evThumbnailFile").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;

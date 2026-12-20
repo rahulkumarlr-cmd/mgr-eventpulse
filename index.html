@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body class="role-student">
   <!-- Decorative Colorful Ambient Blobs -->
@@ -234,6 +234,19 @@
           <small id="cntWorkshop">0 upcoming</small>
         </div>
       </button>
+    </section>
+
+    <!-- Live Muted Event Reels Strip (Autoplays on scroll!) -->
+    <section class="container reels-section" id="eventReelsSection" aria-label="Live event video reels">
+      <div class="reels-header">
+        <div>
+          <span class="reels-eyebrow">🎬 Scroll &amp; Watch • Muted Autoplay</span>
+          <h2 class="section-title">Live Event Reels &amp; Posters</h2>
+          <p class="section-sub">Tap any reel to view full poster, promo video, timing, prize &amp; external registration link.</p>
+        </div>
+        <button class="btn btn-primary btn-sm admin-only" id="addReelQuickBtn">+ Add Video / Poster</button>
+      </div>
+      <div class="reels-track" id="reelsTrack"></div>
     </section>
 
     <!-- Main Events Forecast & Controls Section -->
@@ -711,20 +724,38 @@
             <input type="text" id="evHighlights" placeholder="e.g., Inter-Collegiate, Free Lunch, Certificate, Cash Prize" />
           </div>
 
-          <!-- Thumbnail Photo Picker / Uploader -->
+          <!-- Thumbnail / Event Poster Picker & Uploader -->
           <div class="form-group span-2 photo-manager">
-            <label>Event Thumbnail Photo</label>
+            <label>🖼️ Event Poster / Thumbnail Photo</label>
             <div class="photo-input-row">
-              <input type="text" id="evThumbnailUrl" placeholder="Paste image URL or choose/upload below" />
+              <input type="text" id="evThumbnailUrl" placeholder="Paste poster image URL or choose/upload below" />
               <label class="btn btn-outline btn-sm upload-btn">
-                📁 Upload Photo
+                📁 Upload Poster
                 <input type="file" id="evThumbnailFile" accept="image/*" hidden />
               </label>
             </div>
-            <div class="preset-thumbs" id="presetThumbs" aria-label="Choose a preset event thumbnail"></div>
+            <div class="preset-thumbs" id="presetThumbs" aria-label="Choose a preset event poster"></div>
             <div class="thumb-preview-wrap" id="thumbPreviewWrap" hidden>
-              <img id="thumbPreviewImg" src="" alt="Thumbnail preview" />
-              <span class="thumb-preview-label">Active Thumbnail</span>
+              <img id="thumbPreviewImg" src="" alt="Poster preview" />
+              <span class="thumb-preview-label">Active Poster / Thumbnail</span>
+            </div>
+          </div>
+
+          <!-- Event Promo Video (Muted Autoplay While Scrolling!) -->
+          <div class="form-group span-2 video-manager">
+            <label>🎬 Event Promo Video (Optional — Plays Muted While Scrolling!)</label>
+            <div class="photo-input-row">
+              <input type="url" id="evVideoUrl" placeholder="Paste direct .mp4 / .webm video URL (e.g., https://.../promo.mp4)" />
+              <label class="btn btn-outline btn-sm upload-btn">
+                🎥 Upload Video
+                <input type="file" id="evVideoFile" accept="video/mp4,video/webm,video/ogg" hidden />
+              </label>
+              <button type="button" class="text-btn danger" id="clearVideoBtn" hidden>Remove</button>
+            </div>
+            <small class="help-text">Direct <code>.mp4</code> / <code>.webm</code> links work best on GitHub Pages (keeps loading super fast). Uploaded videos play automatically in <strong>muted loop mode</strong> as students scroll down — with a tap-to-unmute button! (Local upload limit: ~3 MB.)</small>
+            <div class="video-preview-wrap" id="videoPreviewWrap" hidden>
+              <video id="videoPreviewPlayer" muted loop playsinline controls></video>
+              <span class="thumb-preview-label">🔇 Muted Scroll Preview</span>
             </div>
           </div>
 
@@ -832,7 +863,7 @@
   <!-- Live Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="data.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="data.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
